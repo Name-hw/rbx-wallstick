@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
 
 local SharedPackages = ReplicatedStorage.SharedPackages
 local RaycastHelper = require(SharedPackages.RaycastHelper)
@@ -65,10 +66,14 @@ local function onCharacterAdded(character: Model)
 		})
 
 		if result then
-			local stickPart = (result.Instance :: BasePart).AssemblyRootPart
-			local stickNormal = stickPart.CFrame:VectorToObjectSpace(result.Normal)
-
-			wallstick:setAndPivot(stickPart, stickNormal, result.Position)
+			local hitPart = result.Instance :: BasePart
+			if CollectionService:HasTag(hitPart, "isStickable") then
+				local stickPart = hitPart.AssemblyRootPart
+				local stickNormal = stickPart.CFrame:VectorToObjectSpace(result.Normal)
+				wallstick:setAndPivot(stickPart, stickNormal, result.Position)
+			else
+				wallstick:set(workspace.Terrain, Vector3.yAxis) -- 일반 중력으로 복귀
+			end
 		end
 	end)
 
