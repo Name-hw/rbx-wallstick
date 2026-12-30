@@ -82,7 +82,7 @@ local function createFakeCharacter(player: Player): Model?
 end
 
 local function packageCharacter(player: Player, character: Model?)
-	local humanoid = character and character:FindFirstChild("Humanoid") :: Humanoid?
+	local humanoid = character and character:WaitForChild("Humanoid") :: Humanoid
 	local rootPart = humanoid and humanoid.RootPart
 
 	if not (character and humanoid and rootPart) then
