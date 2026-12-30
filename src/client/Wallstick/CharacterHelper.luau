@@ -35,14 +35,27 @@ local CharacterHelper = {}
 
 local function getCharacter(player: Player): Model?
 	local character = player.Character
-	local humanoid = character and character:WaitForChild("Humanoid")
-	local root = humanoid and (humanoid :: Humanoid).RootPart
-
-	if character and humanoid and root then
-		return character
+	if not character then
+		return nil
 	end
 
-	return nil
+	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+	local rootPart = character:WaitForChild("HumanoidRootPart", 10)
+	if not humanoid or not rootPart then
+		warn(`[CharacterHelper] Humanoid={humanoid ~= nil}, HumanoidRootPart={rootPart ~= nil}`)
+		return nil
+	end
+
+	local deadline = os.clock() + 10
+	while not humanoid.RootPart and os.clock() < deadline do
+		task.wait()
+	end
+
+	if not humanoid.RootPart then
+		warn(`[CharacterHelper] RootPart 없음, parent={character.Parent}`)
+		return nil
+	end
+	return character
 end
 
 local function stripCopy(character: Model): Model
@@ -81,14 +94,11 @@ local function createFakeCharacter(player: Player): Model?
 	return nil
 end
 
-local function packageCharacter(player: Player, character: Model?)
+local function packageCharacter(character: Model?)
 	local humanoid = character and character:WaitForChild("Humanoid") :: Humanoid
 	local rootPart = humanoid and humanoid.RootPart
 
-	if not (character and humanoid and rootPart) then
-		player:LoadCharacterAsync()
-		error("Failed to package character.")
-	end
+	assert(character and humanoid and rootPart, "Failed to package character.")
 
 	return {
 		character = character,
@@ -117,7 +127,7 @@ end
 
 function CharacterHelper.real(player: Player): RealCharacter
 	local character = getCharacter(player)
-	local packaged = packageCharacter(player, character) :: RealCharacter
+	local packaged = packageCharacter(character) :: RealCharacter
 
 	local rootAttach = packaged.rootPart:WaitForChild("RootAttachment") :: Attachment
 
@@ -147,7 +157,7 @@ end
 
 function CharacterHelper.fake(player: Player): FakeCharacter
 	local character = createFakeCharacter(player)
-	local packaged = packageCharacter(player, character) :: FakeCharacter
+	local packaged = packageCharacter(character) :: FakeCharacter
 
 	local rootAttach = packaged.rootPart:WaitForChild("RootAttachment") :: Attachment
 
