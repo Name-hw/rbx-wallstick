@@ -31,7 +31,7 @@ local function onCharacterAdded(character: Model)
 	local wallstick = WallstickClass.new({
 		parent = wallstickModel,
 		origin = wallstickOrigin.CFrame,
-		retainWorldVelocity = true,
+		retainWorldVelocity = false,
 		camera = {
 			tilt = true,
 			spin = true,

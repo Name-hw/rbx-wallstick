@@ -5,9 +5,7 @@
 		"ReplicatedStorage": {
 			"$className": "ReplicatedStorage",
 			"SharedPackages": {
-				"$path": {
-					"optional": "Packages"
-				}
+				"$path": "Packages"
 			},
 			"Wallstick": {
 				"$path": "src/client/Wallstick"
@@ -19,9 +17,7 @@
 				"$path": "src/server"
 			},
 			"ServerPackages": {
-				"$path": {
-					"optional": "ServerPackages"
-				}
+				"$path": "ServerPackages"
 			}
 		},
 		"StarterPlayer": {
